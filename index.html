@@ -400,7 +400,7 @@ const siteUrl=()=>safeUrl(S.settings.site)||(location.protocol==='https:'?locati
 function nameOf(uid){const f=S.friends.find(x=>x.uid===uid);return f?f.name:(S.names[uid]||'Someone')}
 let tt;function toast(m){$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)}
 function note(m){$('#noteTx').textContent=m||''}
-function fail(e){toast(e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'Sign in with Google first, then try again.':e&&e.code==='quota_exceeded'?'Storage is full. Delete some old meetups.':'Could not save. Try again in a moment.')}
+function fail(e){toast(e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'Sign in first, then try again.':e&&e.code==='quota_exceeded'?'Storage is full. Delete some old meetups.':'Could not save. Try again in a moment.')}
 
 
 /* ---------- stickers ---------- */
@@ -651,7 +651,7 @@ function clubForm(id){
   $('#cf').onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(ev.target),o={};for(const[k,v]of fd.entries())o[k]=String(v).trim();o.created=c.created||Date.now();
     try{const ref=id?db.doc('clubs/'+id):db.collection('clubs').doc();await ref.set(o);dlg.close();toast('Club saved.')}catch(x){fail(x)}};
 }
-const needDb=()=>{if(!db){toast('The site isn’t connected to Firebase yet.');return false}if(!S.me){toast('Sign in with Google first.');signIn();return false}return true};
+const needDb=()=>{if(!db){toast('The site isn’t connected to Firebase yet.');return false}if(!S.me){toast('Sign in first.');signIn();return false}return true};
 let delArm=null;
 async function confirmDel(key,fn,btn){if(delArm!==key){delArm=key;btn.textContent='Tap again to delete';return}delArm=null;try{await fn();dlg.close();toast('Deleted.')}catch(e){fail(e)}}
 
@@ -664,6 +664,9 @@ document.addEventListener('click',async ev=>{
     else if(a==='profile-me'){go('start');setTimeout(()=>{const i=$('#l_name');if(i)i.focus({preventScroll:true})},400)}
     else if(a==='skip')go('home');
     else if(a==='signin')signIn();
+    else if(a==='auth-google')signInGoogle();
+    else if(a==='auth-create')emailAuth(true);
+    else if(a==='auth-reset')resetPw();
     else if(a==='signout'){if(auth)auth.signOut().then(()=>location.reload())}
     else if(a==='seed-clubs'){if(!needDb()||S.clubs.length)return;b.disabled=true;const C=[['film-club','Film club','We pick a film, watch it, then talk about it over food.'],['book-club','Book club','One book at a time, then a meetup to discuss it.'],['hiking','Hiking','Trails around Atlanta and day trips to the mountains. Carpools sorted in the chat.'],['minecraft','Minecraft','Our shared world. Ask in the chat for the server address.']];try{for(const[i,n,d]of C)await db.doc('clubs/'+i).set({name:n,desc:d,cadence:'',link:'',created:Date.now()});toast('Clubs added. Paste each WhatsApp link with Edit.')}catch(e){fail(e)}b.disabled=false}
     else if(a==='claim'){const id=$('#claimSel')?.value;if(!id||!S.me||!needDb())return;try{await db.doc('friends/'+id).update({uid:S.me});toast('Linked. This page is yours now.')}catch(e){fail(e)}}
@@ -706,14 +709,49 @@ route();render();
 const CFG=window.LAZULI_FIREBASE||{},ADM=(window.LAZULI_ADMINS||[]).map(x=>String(x).toLowerCase());
 let auth=null,started=false;
 dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));const x=document.createElement('a');x.href=u;x.download=filename;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
-async function signIn(){if(!auth)return;const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){const c=(e&&e.code)||'';if(/popup-blocked|operation-not-supported/.test(c))auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(c))toast('Sign-in didn’t work. Try again.')}}
-function whoUI(u){$('#who').innerHTML=u?`Hi, ${esc((u.displayName||'friend').split(' ')[0])} · <button class="linkb" data-act="signout">Sign out</button>`:`<button class="pri" data-act="signin">Sign in with Google</button>`}
+const authMsg=e=>{const c=(e&&e.code)||'';const m={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email. Tap “Create account”.','auth/invalid-email':'That email address doesn’t look right.','auth/email-already-in-use':'That email already has an account. Tap “Sign in” instead.','auth/weak-password':'Pick a password with at least 6 characters.','auth/missing-password':'Enter your password.','auth/operation-not-allowed':'This sign-in method isn’t switched on in Firebase yet.','auth/unauthorized-domain':'This website address isn’t on the Firebase authorized domains list.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this site, or use email.','auth/popup-closed-by-user':'The Google window was closed before finishing. Use email instead if it keeps happening.','auth/cancelled-popup-request':'The Google window was closed before finishing.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-supported-in-this-environment':'Google sign-in doesn’t work in this browser. Use email instead.','auth/web-storage-unsupported':'This browser blocks storage. Try another browser or use email.'}[c];return(m||'Something went wrong.')+(c?' ('+c+')':'')};
+const aerr=t=>{const x=$('#aerr');if(x)x.textContent=t||''};
+function authDialog(){
+  if(!auth){toast('The site isn’t connected to Firebase yet.');return}
+  open('Sign in',`<form id="af" class="db2" style="padding:0" novalidate>
+  <p class="small mute" style="margin:0">Use your email and a password. Creating an account takes ten seconds and the email only identifies you.</p>
+  ${fld('name','Your name (only for a new account)','',{p:'a',ph:'First and last name'})}
+  ${fld('email','Email','',{type:'email',p:'a'})}
+  ${fld('pass','Password','',{type:'password',p:'a',hint:'At least 6 characters'})}
+  <div id="aerr" role="alert" style="color:#b0284a;font-weight:700;min-height:1.4em"></div>
+  <div class="btns"><button class="pri" type="submit">Sign in</button><button type="button" data-act="auth-create">Create account</button><button type="button" class="linkb" data-act="auth-reset">Forgot password?</button></div>
+  <div class="btns" style="border-top:1.5px dashed var(--line);padding-top:14px"><button type="button" data-act="auth-google">Continue with Google</button></div></form>`);
+  $('#a_email').autocomplete='username';$('#a_pass').autocomplete='current-password';$('#a_name').autocomplete='name';
+  $('#af').onsubmit=ev=>{ev.preventDefault();emailAuth(false)};
+}
+const signIn=()=>authDialog();
+async function emailAuth(create){
+  const fm=$('#af');if(!fm)return;const fd=new FormData(fm),em=String(fd.get('email')||'').trim(),pw=String(fd.get('pass')||''),nm=String(fd.get('name')||'').trim();
+  if(!em||!pw){aerr('Enter your email and a password.');return}
+  if(create&&!nm){aerr('Add your name so friends know who you are.');return}
+  aerr('');fm.querySelectorAll('button').forEach(x=>x.disabled=true);
+  try{
+    if(create){const c=await auth.createUserWithEmailAndPassword(em,pw);try{await c.user.updateProfile({displayName:nm})}catch{}S.myName=nm;landSig='';whoUI(auth.currentUser);render()}
+    else await auth.signInWithEmailAndPassword(em,pw);
+    dlg.close();
+  }catch(e){aerr(authMsg(e));fm.querySelectorAll('button').forEach(x=>x.disabled=false)}
+}
+async function resetPw(){
+  const em=String(new FormData($('#af')).get('email')||'').trim();
+  if(!em){aerr('Type your email above first, then tap “Forgot password?”.');return}
+  try{await auth.sendPasswordResetEmail(em);aerr('');toast('Reset link sent. Check your inbox and spam.')}catch(e){aerr(authMsg(e))}
+}
+async function signInGoogle(){
+  aerr('');const p=new firebase.auth.GoogleAuthProvider();
+  try{await auth.signInWithPopup(p);dlg.close()}catch(e){aerr(authMsg(e))}
+}
+function whoUI(u){const n=u&&(u.displayName||(u.email||'').split('@')[0]||'friend');$('#who').innerHTML=u?`Hi, ${esc(n.split(' ')[0])} · <button class="linkb" data-act="signout">Sign out</button>`:`<button class="pri" data-act="signin">Sign in</button>`}
 if(!window.firebase||!CFG.apiKey||/PASTE/.test(CFG.apiKey)){note('Setup needed: paste your Firebase config at the top of index.html.');render()}
 else{
   firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(u=>{whoUI(u);
-    if(!u){S.me=null;note('Sign in with Google to see everyone’s pages and add yours.');render();return}
-    S.me=u.uid;S.myName=u.displayName||'';S.myEmail=u.email||'';S.owner=ADM.includes(String(u.email||'').toLowerCase());note('');
+    if(!u){S.me=null;note('Sign in to see everyone’s pages and add yours.');render();return}
+    S.me=u.uid;S.myName=u.displayName||(u.email||'').split('@')[0];S.myEmail=u.email||'';S.owner=ADM.includes(String(u.email||'').toLowerCase());note('');
     if(!started){started=true;for(const[n,p]of[['friends','friends'],['events','events'],['rsvps','rsvps'],['clubs','clubs']])listen(n,p);
       db.doc('meta/settings').onSnapshot(x=>{S.settings=x.exists?{...x.data()}:{};renderClubs();renderSub();renderEvents()},()=>{})}
     render()});
