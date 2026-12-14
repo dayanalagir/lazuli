@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazuli Community</title>
+<script>
+/* ============================================================
+   1) PASTE YOUR FIREBASE CONFIG BELOW (Firebase console →
+      Project settings → Your apps → Web app → SDK setup → Config)
+   2) Put the Google email(s) of the site admins in LAZULI_ADMINS
+      (admins can edit or delete anyone's meetups).
+   ============================================================ */
+window.LAZULI_FIREBASE = {
+  apiKey: "AIzaSyAHF-mDlpuVR4prqcFjEhY_7Tw8cPnvJ-k",
+  authDomain: "lazuli-ee6f2.firebaseapp.com",
+  projectId: "lazuli-ee6f2",
+  storageBucket: "lazuli-ee6f2.firebasestorage.app",
+  messagingSenderId: "758300087492",
+  appId: "1:758300087492:web:4dab3db955a53637386591",
+  measurementId: "G-5NLHFVNYG4"
+};
+window.LAZULI_ADMINS = ["your-email@gmail.com"];
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#fdfdfb,#0f1a3d);--grid:light-dark(#dde6fb,#1b2a5e);--ink:light-dark(#151a3a,#eef1ff);--pen:light-dark(#2340b8,#9db4ff);--mute:light-dark(#525c86,#aab4de);--margin:#f0606f;--y:#fff0a3;--p:#ffd2e0;--b:#d5e1ff;--hl:#ffe14d;--card:light-dark(#fff,#16244f);--line:light-dark(#c9d4f3,#2b3c78);--dark:#151a3a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+h1,h2,h3,.hand{font-family:Caveat,cursive;font-weight:700;line-height:1;margin:0;color:var(--pen)}
+h2{font-size:clamp(40px,6vw,54px)}h3{font-size:28px}
+a{color:var(--pen)}button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border:2px solid var(--pen);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;background:var(--card);color:var(--pen);padding:8px 16px;font-weight:700}
+button:hover{transform:rotate(-1deg)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px dashed var(--margin);outline-offset:3px}
+.pri{background:var(--pen);color:var(--paper)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.mark{background:linear-gradient(transparent 55%,var(--hl) 55%,var(--hl) 92%,transparent 92%);color:var(--dark)}
+.tape::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:24px;transform:translateX(-50%) rotate(-3deg);background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px),rgba(240,96,111,.55)}
+.stk{display:inline-block;width:64px;height:64px;filter:drop-shadow(0 3px 3px rgba(21,26,58,.28));pointer-events:none;transform:rotate(var(--r,-8deg));flex:none;vertical-align:middle}
+.stk svg{width:100%;height:100%;display:block;overflow:visible}
+.stk.w{width:132px;height:46px}.stk.sm{width:46px;height:46px}.stk.lg{width:92px;height:92px}
+.abs{position:absolute;z-index:2}
+body:not([data-view=home]) .heroin{display:none}
+@media(max-width:700px){.hide-m{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;padding:22px 0 10px}
+.hero::before{content:"";position:absolute;inset:0 auto 0 clamp(8px,2.2vw,26px);border-left:2px solid var(--margin);opacity:.8}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font:700 30px Caveat;color:var(--pen)}
+#who{font:700 24px Caveat;color:var(--mute)}
+.heroin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:26px 0 30px}
+.hero h1{font-size:clamp(68px,11vw,128px);line-height:.85}
+.scrib{display:block;width:min(420px,90%);height:22px;margin:4px 0 14px}
+.hero p{max-width:31em;font-size:18px;margin:0 0 22px}
+.hbtn{display:flex;gap:12px;flex-wrap:wrap}
+.board{position:relative;min-height:390px}
+.note{position:absolute;width:min(300px,68%);padding:26px 22px 20px;box-shadow:0 10px 24px rgba(21,26,58,.18);color:var(--dark);text-align:left;border:0;border-radius:2px;font-weight:400;min-height:0}
+.note:hover{transform:rotate(0) scale(1.02)}
+.note .k{font:700 22px Caveat;color:#b0284a}
+.note b{display:block;font:700 clamp(50px,7vw,76px)/.9 Caveat;color:var(--dark);margin:4px 0}
+.note .t{font:700 28px/1 Caveat;display:block}.note .s{font-size:14px;color:#4a4f6e}
+#nxB{background:var(--p);top:0;left:0;transform:rotate(-4deg)}
+#nxE{background:var(--y);top:120px;right:0;transform:rotate(3deg)}
+#nxE .k{color:#8a6100}
+.stats{position:absolute;left:6%;bottom:-6px;background:var(--b);color:var(--dark);padding:12px 18px;transform:rotate(-2deg);box-shadow:0 8px 18px rgba(21,26,58,.15);display:flex;gap:16px;font-size:14px}
+.stats strong{font:700 30px Caveat;margin-right:3px}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--pen)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:8px}
+nav a{flex:none;text-decoration:none;font:700 24px Caveat;color:var(--dark);padding:6px 16px 4px;border-radius:12px 12px 0 0;margin-bottom:-2px;border:2px solid transparent}
+nav a:nth-child(6n+1){background:var(--y)}nav a:nth-child(6n+2){background:var(--p)}nav a:nth-child(6n+3){background:var(--b)}nav a:nth-child(6n+4){background:var(--y)}nav a:nth-child(6n+5){background:var(--p)}nav a:nth-child(6n){background:var(--b)}
+nav a[aria-current=page]{border-color:var(--pen);border-bottom-color:var(--paper);background:var(--paper);color:var(--pen)}
+#note{background:var(--hl);color:var(--dark);font-weight:600;font-size:14px;padding:8px 0}
+#note:empty,#note:has(#noteTx:empty){display:none}
+@media(max-width:760px){.heroin{grid-template-columns:minmax(0,1fr)}.board{min-height:0;display:grid;gap:22px;padding:14px 4px 6px}.note,.stats{position:relative;inset:auto;width:auto}#nxB{margin-right:12%;top:0;left:0}#nxE{margin-left:12%;top:0;right:0}.stats{left:0;bottom:0;justify-self:start}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 11.5 23.5 28h-15L4 11.5Z" fill="#2f52e0" stroke="#151a3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 11.5h24M16 3l-4.5 8.5L16 28l4.5-16.5z" fill="none" stroke="#bccbff" stroke-width="1.1"/><circle cx="21.5" cy="17" r="1.4" fill="#ffe14d"/><circle cx="11" cy="19.5" r="1" fill="#ffe14d"/></svg>Lazuli</div>
+      <div id="who"></div>
+    </div>
+    <div class="heroin">
+      <div style="position:relative">
+        <i class="stk lg abs hide-m" data-s="star" style="--r:14deg;right:4%;top:-34px"></i>
+                <h1>Lazuli Community</h1>
+        <svg class="scrib" viewBox="0 0 420 22" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14C70 4 140 18 210 10s150 2 207-4" fill="none" stroke="#f0606f" stroke-width="4" stroke-linecap="round"/></svg>
+        <p>Our friendship book: who everyone is, whose birthday is next, what we're up to and which chats to join. The talking happens in <strong>scheming</strong>; this is where we keep track.</p>
+        <div class="hbtn"><button class="pri" data-act="profile-me">Fill in my profile</button><button data-act="new-event">Submit a meetup</button><i class="stk w" data-s="w:scheming…:#ff5c8a" style="--r:-7deg"></i></div>
+      </div>
+      <div class="board">
+        <i class="stk lg abs" data-s="cake" style="--r:12deg;left:min(250px,56%);top:-26px"></i>
+        <i class="stk abs hide-m" data-s="planet" style="--r:-12deg;right:2%;bottom:6px"></i>
+        <i class="stk sm abs" data-s="spark" style="--r:0deg;left:-22px;top:-24px"></i>
+        <button class="note tape" id="nxB" data-act="go-cal"><span class="k">Next birthday</span><b id="nxBd">–</b><span class="t" id="nxBt">No birthdays yet</span><span class="s" id="nxBs">Add profiles to see the next one</span></button>
+        <button class="note tape" id="nxE" data-act="go-events"><span class="k">Next meetup</span><b id="nxEd">–</b><span class="t" id="nxEt">No meetups planned</span><span class="s" id="nxEs">Be the one who schemes something</span></button>
+        <div class="stats"><span><strong id="stF">0</strong>friends</span><span><strong id="stC">0</strong>clubs</span><span><strong id="stE">0</strong>upcoming</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#start">My page</a><a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#friends">Friends</a><a href="#events">Meetups</a><a href="#clubs">Clubs &amp; chats</a><a href="#subscribe">Subscribe</a>
+</div></nav>
+<div id="note"><div class="wrap" id="noteTx"></div></div>
+
+<style>
+main section{padding:34px 0 64px}main section[hidden]{display:none}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:18px 20px;position:relative;box-shadow:4px 5px 0 var(--line)}
+.row{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1.5px dashed var(--line)}.row:last-child{border:0}
+.when{flex:none;width:56px;text-align:center;font:700 34px/0.9 Caveat;color:var(--pen)}
+.when small{display:block;font:600 12px "Golos Text";color:var(--mute);margin-top:2px;text-transform:uppercase}
+.bd .when{color:#d23a62}
+.row strong{font-weight:700}
+.steps{display:grid;gap:14px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{content:counter(s);font:700 38px/0.9 Caveat;color:var(--margin);text-align:center}
+.linkb{background:none;border:0;padding:0;min-height:0;text-decoration:underline wavy var(--margin);text-underline-offset:4px;color:var(--pen);font-weight:700;border-radius:0}
+.linkb:hover{transform:none}
+.guess{margin-top:30px;background:var(--b);color:var(--dark);padding:26px 22px 20px;position:relative;transform:rotate(-.6deg);box-shadow:0 10px 24px rgba(21,26,58,.14)}
+.guess h3{color:var(--dark)}
+.guess q{display:block;font:700 30px/1.1 Caveat;margin:10px 0 14px;color:var(--dark)}
+.guess .opts{display:flex;flex-wrap:wrap;gap:8px}.guess .opts button{background:#fff;color:var(--dark);border-color:var(--dark)}
+.guess .ok{background:var(--hl)!important}.guess .no{opacity:.4}
+.empty{padding:26px;text-align:center;border:2px dashed var(--line);border-radius:6px;color:var(--mute);font:700 24px/1.2 Caveat}
+</style>
+<main>
+<style>
+.land{position:relative;max-width:900px;margin:0 auto}
+.lhead{position:relative;padding:8px 0 26px;text-align:center}
+.lhead h1{font-size:clamp(54px,9vw,96px);line-height:.9}
+.lhead p{max-width:36em;margin:14px auto 16px;font-size:18px}
+.claim{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:15px}
+.claim select{min-height:44px;border:2px solid var(--pen);border-radius:6px;padding:6px 10px;background:var(--card);color:var(--ink)}
+.book{position:relative;background:var(--card);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 34px;border:2px solid var(--pen);box-shadow:8px 10px 0 var(--line);padding:30px clamp(18px,4vw,48px) 34px clamp(34px,6vw,72px)}
+.book::before{content:"";position:absolute;top:0;bottom:0;left:clamp(20px,3.6vw,44px);border-left:2px solid var(--margin)}
+.book::after{content:"";position:absolute;top:-14px;right:18%;width:110px;height:28px;transform:rotate(4deg);background:repeating-linear-gradient(-45deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px),rgba(122,79,214,.5)}
+.grp{display:grid;gap:14px;margin:0 0 30px}
+.grp h3{display:flex;align-items:center;gap:10px;font-size:40px;margin-bottom:2px}
+.grp .gs{font-size:14px;color:var(--mute);margin-top:-8px}
+.bsave{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bsave .pri{font-size:18px;padding:12px 26px}
+.grp .fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px}
+.f.full{grid-column:1/-1}
+.f input[type=checkbox],.cks input{width:auto;min-height:0;accent-color:var(--pen)}
+.hbtn{align-items:center}
+.vh{display:flex;align-items:center;gap:8px;font-size:32px;margin:8px 0 -4px}
+.fc .rs1{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;margin-top:2px}
+.grp h3 .stk,.vh .stk{width:40px;height:40px}
+</style>
+<section id="start" class="wrap" hidden>
+  <div class="land">
+    <i class="stk lg abs hide-m" data-s="heart" style="--r:-14deg;left:0;top:170px"></i>
+    <i class="stk lg abs hide-m" data-s="cat" style="--r:10deg;right:-30px;top:-20px"></i>
+    <i class="stk w abs hide-m" data-s="w:new friend!:#2340b8" style="--r:6deg;right:0;top:180px"></i>
+    <div class="lhead">
+      <h1 id="landTitle">Fill in the friendship book</h1>
+      <p id="landSub">Everyone in Lazuli has a page. Only your name is required; skip anything you like and come back later.</p>
+      <button class="linkb" data-act="skip" id="landSkip">Just looking around? Go to Home</button>
+      <div class="claim" id="claim"></div>
+    </div>
+    <form id="landForm" class="book" novalidate></form>
+  </div>
+</section>
+<section id="home" class="wrap">
+  <div class="grid2">
+    <div>
+      <div class="head"><h2>Coming up <i class="stk sm" data-s="spark" style="--r:10deg"></i></h2><button class="linkb" data-act="go-cal">Open calendar</button></div>
+      <div id="upList" class="panel"></div>
+      <div class="guess tape" id="guess"></div>
+    </div>
+    <div>
+      <div class="head"><h2>New here? <i class="stk sm" data-s="hi" style="--r:8deg"></i></h2></div>
+      <div class="panel">
+        <ol class="steps">
+          <li><span><strong>Fill in your profile.</strong> Birthday, hometown, program, favourite films and places. <button class="linkb" data-act="profile-me">Start</button></span></li>
+          <li><span><strong>Join the chats.</strong> The main WhatsApp chat is <em>scheming</em>; every club has its own. <button class="linkb" data-act="go-clubs">See clubs</button></span></li>
+          <li><span><strong>Put us in your calendar.</strong> Birthdays and meetups for Apple, Google or Outlook. <button class="linkb" data-act="go-sub">Subscribe</button></span></li>
+          <li><span><strong>Scheme something.</strong> Post a meetup, people RSVP here, the link goes to the chat. <button class="linkb" data-act="new-event">Submit</button></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.calbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.calbar h3{font-size:36px;min-width:6.5em;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--card);border:2px solid var(--pen);box-shadow:5px 6px 0 var(--line)}
+.cal .dow{font:700 22px Caveat;color:var(--pen);padding:6px 8px;border-bottom:2px solid var(--pen)}
+.cal .d{min-height:108px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:5px;display:flex;flex-direction:column;gap:3px}
+.cal .dow+.d,.cal .d:nth-child(7n+1){border-left:0}
+.cal .d:nth-child(-n+14){border-top:0}
+.cal .d.out{opacity:.38}
+.cal .n{font:700 22px/1 Caveat;color:var(--mute);padding:0 3px}
+.cal .d.today .n{color:var(--dark);background:radial-gradient(ellipse,var(--hl) 60%,transparent 62%);align-self:start;padding:2px 8px}
+.chip{display:block;width:100%;text-align:left;font-size:12.5px;font-weight:700;line-height:1.25;padding:3px 6px;border:0;border-radius:3px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--dark)}
+.chip:hover{transform:none;filter:brightness(.95)}
+.chip.b{background:var(--p)}.chip.e{background:var(--b)}
+.legend{display:flex;gap:18px;font-size:14px;margin-top:14px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;background:var(--b)}
+.legend .lb::before{background:var(--p)}
+@media(max-width:600px){.cal .d{min-height:60px;padding:2px}.chip{font-size:0;height:8px;padding:0}.cal .dow{font-size:18px;padding:4px}.cal .n{font-size:18px}}
+</style>
+<section id="calendar" class="wrap" hidden>
+  <div class="head"><h2>Calendar <i class="stk sm" data-s="cake"></i></h2>
+    <div class="calbar"><button id="calPrev" aria-label="Previous month">‹</button><h3 id="calTitle"></h3><button id="calNext" aria-label="Next month">›</button><button id="calToday">Today</button></div>
+  </div>
+  <div class="cal" id="cal"></div>
+  <div class="legend"><span class="lb">Birthdays, every year</span><span>Meetups</span></div>
+  <div class="head" style="margin-top:34px"><h3>This month</h3></div>
+  <div id="calList" class="panel"></div>
+</section>
+
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.tools input,.tools select{min-height:46px;border:2px solid var(--pen);border-radius:6px;padding:8px 12px;background:var(--card);color:var(--ink)}
+.tools input{flex:1 1 220px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:26px 20px}
+.fc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;font-weight:400;padding:26px 18px 18px;border:0;border-radius:2px;min-height:auto;color:var(--dark);box-shadow:0 8px 20px rgba(21,26,58,.14);background:#fff}
+.fc:nth-child(3n+1){background:var(--y);transform:rotate(-1.2deg)}.fc:nth-child(3n+2){background:var(--p);transform:rotate(.9deg)}.fc:nth-child(3n){background:var(--b);transform:rotate(-.4deg)}
+.fc:hover{transform:rotate(0) translateY(-3px)}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 28px Caveat;color:#fff;flex:none;border:2px solid var(--dark)}
+.fc .nm{font:700 32px/1 Caveat;color:var(--dark)}
+.fc .sub{font-size:14px;color:#3f4566;overflow-wrap:anywhere}
+.fc .bdl{font-size:13px;font-weight:700;background:#fff;color:#b0284a;padding:2px 8px;border-radius:20px;margin-top:4px}
+.fc .small.mute{color:#4a4f6e}
+</style>
+<section id="friends" class="wrap" hidden>
+  <div class="head"><h2>Friends <i class="stk sm" data-s="heart" style="--r:12deg"></i></h2><button class="pri" data-act="new-friend">Add a profile</button></div>
+  <div class="tools">
+    <input id="fq" type="search" placeholder="Search anything: a film, a city, a major…" aria-label="Search profiles">
+    <select id="fprog" aria-label="Filter by program"><option value="">All programs</option></select>
+    <select id="fsort" aria-label="Sort"><option value="name">A to Z</option><option value="bday">Next birthday</option><option value="new">Newest</option></select>
+  </div>
+  <div class="cards" id="fcards"></div>
+</section>
+
+<style>
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--card);border:2px solid var(--pen);border-radius:6px;margin-bottom:18px;box-shadow:5px 6px 0 var(--line)}
+.ev.hl{box-shadow:0 0 0 5px var(--hl)}
+.db{width:86px;text-align:center;background:var(--y);color:var(--dark);padding:16px 0;border-right:2.5px dashed var(--pen);border-radius:4px 0 0 4px}
+.ev:nth-child(even) .db{background:var(--p)}
+.db b{display:block;font:700 52px/.85 Caveat}.db span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.ev>div:last-child{padding:16px 18px}
+.ev h3{font-size:32px}.ev .meta{color:var(--mute);font-size:14px;margin:4px 0 8px;font-weight:500}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;background:var(--b);color:var(--dark);margin-right:6px;transform:rotate(-1deg)}
+.rs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.rs button{min-height:42px;padding:6px 14px;font-size:14px}
+.rs button[aria-pressed=true]{background:var(--pen);color:var(--paper)}
+.goers{font-size:14px;color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--line)}
+.acts a,.acts button{font-size:13.5px;min-height:38px;padding:6px 12px;border:1.5px solid var(--line);border-radius:6px;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;background:var(--card);color:var(--pen)}
+details summary{cursor:pointer;font:700 28px Caveat;color:var(--pen);padding:8px 0;min-height:44px}
+@media(max-width:520px){.db{width:66px}.db b{font-size:42px}}
+</style>
+<section id="events" class="wrap" hidden>
+  <div class="head"><h2>Meetups <i class="stk sm" data-s="star"></i></h2><button class="pri" data-act="new-event">Submit a meetup</button></div>
+  <div id="evUp"></div>
+  <details id="evPastBox"><summary>Past meetups</summary><div id="evPast"></div></details>
+</section>
+
+<style>
+.main-chat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--pen);color:var(--paper);padding:22px 24px;margin-bottom:34px;border-radius:6px;position:relative;box-shadow:5px 6px 0 var(--line)}
+.main-chat h3{font-size:46px;color:var(--paper)}
+.wa{background:#25d366;border:2px solid var(--dark);color:#062b14;text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font-weight:700;min-height:44px;border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+.club{position:relative;padding:28px 20px 18px;color:var(--dark);display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 20px rgba(21,26,58,.14);border-radius:2px}
+.club:nth-child(4n+1){background:var(--y);transform:rotate(-1deg)}.club:nth-child(4n+2){background:var(--p);transform:rotate(.8deg)}.club:nth-child(4n+3){background:var(--b);transform:rotate(-.5deg)}.club:nth-child(4n){background:#fff;transform:rotate(1deg)}
+.club h3{font-size:38px;color:var(--dark)}
+.club .tag{background:#fff;align-self:start}
+.club .mem{font-size:14px;color:#3f4566}
+.club .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.club .bt button{font-size:14px;min-height:40px;padding:6px 12px;background:#fff;color:var(--dark);border-color:var(--dark)}
+.club .linkb{color:#1d2f8f}
+.how{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.how div{border:2px solid var(--line);background:var(--card);padding:16px;border-radius:6px}
+.how b{display:block;font:700 28px/1 Caveat;color:var(--pen);margin-bottom:6px}
+@media(max-width:600px){.main-chat{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="clubs" class="wrap" hidden>
+  <div class="head"><h2>Clubs &amp; chats <i class="stk w" data-s="w:yay!:#7a4fd6" style="width:96px"></i></h2><button class="pri" data-act="new-club">Start a club</button></div>
+  <div class="main-chat"><div><h3>scheming</h3><div>The main WhatsApp chat. Everything starts here.</div></div><div id="schemingBtn"></div></div>
+  <div class="cards" id="clubCards"></div>
+  <div class="how">
+    <div><b>Talk in WhatsApp</b>Each club is one WhatsApp chat. Day-to-day banter stays there.</div>
+    <div><b>Remember here</b>Each club also has a card here: what it is, how often, who's in, and the chat link for newcomers.</div>
+    <div><b>Meetups bridge both</b>Post a club meetup here, tap “Share to WhatsApp”, and the chat gets the date with an RSVP link.</div>
+  </div>
+</section>
+
+<style>
+.subg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.subg .panel{display:flex;flex-direction:column;gap:10px}
+pre.dg{white-space:pre-wrap;background:var(--y);color:var(--dark);padding:18px;font:700 22px/1.25 Caveat;margin:0;max-height:340px;overflow:auto;border-radius:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--pen);font-weight:700;text-decoration:none;background:var(--card);border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
+code{overflow-wrap:anywhere;font-size:13px}
+</style>
+<section id="subscribe" class="wrap" hidden>
+  <div class="head"><h2>Subscribe <i class="stk sm" data-s="planet" style="--r:14deg"></i></h2></div>
+  <div class="subg">
+    <div class="panel">
+      <h3>Everything in one file</h3>
+      <p class="small mute" style="margin:0">All birthdays (set to repeat every year) and all upcoming meetups as one .ics file. Opens in Apple Calendar, Google Calendar and Outlook. Download again to pick up new meetups.</p>
+      <div class="btns"><button class="pri" id="icsAll">Download .ics</button><button id="icsBd">Birthdays only</button></div>
+      <p class="small mute" id="icsNote" style="margin:0"></p>
+    </div>
+    <div class="panel">
+      <h3>Live calendar</h3>
+      <div id="liveCal"></div>
+    </div>
+    <div class="panel" style="grid-column:1/-1">
+      <h3>Fortnight digest</h3>
+      <p class="small mute" style="margin:0">The next 14 days of birthdays and meetups, ready for the chat or one email to everyone who left an address.</p>
+      <pre class="dg" id="digest"></pre>
+      <div class="btns" id="digestBtns"></div>
+      <p class="small mute" id="mailList" style="margin:0"></p>
+    </div>
+  </div>
+  <details style="margin-top:28px"><summary>Community settings</summary>
+    <form id="setForm" class="panel" style="display:grid;gap:12px"></form>
+  </details>
+</section>
+</main>
+
+<style>
+dialog{border:2px solid var(--pen);border-radius:4px;padding:0;width:min(660px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);box-shadow:10px 12px 0 rgba(35,64,184,.25);background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 32px}
+dialog::backdrop{background:rgba(15,26,61,.5)}
+.dh{background:var(--pen);color:var(--paper);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:1}
+.dh h3{font-size:36px;color:var(--paper)}.dh button{background:transparent;color:var(--paper);border-color:var(--paper)}
+.db2{padding:20px 20px 20px 34px;display:grid;gap:14px;border-left:2px solid var(--margin);margin-left:14px}
+form.db2{border:0;margin:0;padding:0}
+.f{display:grid;gap:4px}.f label{font:700 23px/1 Caveat;color:var(--pen)}
+.f input,.f select,.f textarea{width:100%;min-height:44px;border:0;border-bottom:2px solid var(--pen);border-radius:0;padding:8px 4px;background:transparent;color:var(--ink)}
+.f select{background:var(--card)}
+.f textarea{min-height:72px;resize:vertical}
+.f .hint{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.three{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.cks{display:flex;flex-wrap:wrap;gap:8px}.cks label{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--pen);padding:4px 12px;font:700 20px Caveat;min-height:40px;border-radius:20px;background:var(--card)}
+.df{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:14px 20px;border-top:2px solid var(--pen);position:sticky;bottom:0;background:var(--paper)}
+.prof{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.prof .av{width:82px;height:82px;font-size:40px}
+.prof h2{font-size:46px!important}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 20px}
+.qa div{padding:6px 0 8px;border-bottom:1.5px dashed var(--line);overflow-wrap:anywhere}
+.qa div.w{grid-column:1/-1}
+.qa small{display:block;font:700 21px/1.1 Caveat;color:var(--pen)}
+@media(max-width:520px){.qa{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:1fr 1fr}.three>:first-child{grid-column:1/-1}.db2{padding-left:18px;margin-left:6px}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) rotate(-1deg);background:var(--hl);color:var(--dark);padding:12px 18px;font-weight:700;z-index:20;max-width:calc(100vw - 32px);box-shadow:0 8px 20px rgba(21,26,58,.25)}
+#toast:empty{display:none}
+#who button{font:700 15px "Golos Text",sans-serif;min-height:40px}
+</style>
+<dialog id="dlg"><div id="dlgIn"></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||'').trim())?String(u).trim():'';
+const p2=n=>String(n).padStart(2,'0');
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const TZ='America/New_York';
+const YEARS=['1st year','2nd year','3rd year','4th year','5th year+','Alum','Not a student'];
+const S={friends:[],events:[],rsvps:[],clubs:[],settings:{},me:null,can:null,names:{}};
+let db=null,user=null,dl=null,calM=null,guessState=null;
+
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const ymd=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const daysTo=d=>Math.round((d-today())/864e5);
+const inDays=n=>n===0?'today':n===1?'tomorrow':`in ${n} days`;
+function nextBday(f){if(!f.bm||!f.bd)return null;const t=today();let d=new Date(t.getFullYear(),f.bm-1,f.bd);if(d<t)d=new Date(t.getFullYear()+1,f.bm-1,f.bd);return d}
+const fmtT=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return`${(h%12)||12}:${p2(m)} ${h<12?'am':'pm'}`};
+const fmtD=d=>`${DOW[(d.getDay()+6)%7]}, ${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`;
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const av=f=>`<span class="av" style="background:${['#2340b8','#d23a62','#7a4fd6','#e08a00','#1d8a7a','#3b6fe0'][hue(f.name)%6]}">${esc(initials(f.name))}</span>`;
+function zodiac(m,d){const z=[['Capricorn',20],['Aquarius',19],['Pisces',20],['Aries',20],['Taurus',21],['Gemini',21],['Cancer',22],['Leo',23],['Virgo',23],['Libra',23],['Scorpio',22],['Sagittarius',22],['Capricorn',32]];return d<z[m-1][1]?z[m-1][0]:z[m][0]}
+const upcoming=()=>S.events.filter(e=>e.date&&pd(e.date)>=today()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+const clubName=id=>S.clubs.find(c=>c.id===id)?.name||'';
+const myFriend=()=>S.me?S.friends.find(f=>f.uid===S.me):null;
+const siteUrl=()=>safeUrl(S.settings.site)||(location.protocol==='https:'?location.origin+location.pathname:'');
+function nameOf(uid){const f=S.friends.find(x=>x.uid===uid);return f?f.name:(S.names[uid]||'Someone')}
+let tt;function toast(m){$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)}
+function note(m){$('#noteTx').textContent=m||''}
+function fail(e){toast(e&&(e.code==='invalid_argument'||e.code==='permission-denied')?'Sign in with Google first, then try again.':e&&e.code==='quota_exceeded'?'Storage is full. Delete some old meetups.':'Could not save. Try again in a moment.')}
+
+
+/* ---------- stickers ---------- */
+const SK={
+heart:['<path d="M50 86C20 66 8 49 12 33 16 17 36 12 50 28 64 12 84 17 88 33 92 49 80 66 50 86Z" fill="#ff5c8a"/>','<ellipse cx="30" cy="34" rx="7" ry="4" fill="#fff" opacity=".6" transform="rotate(-35 30 34)"/>'],
+star:['<path d="M50 10 61.2 36.6 89.9 39 68.1 57.9 74.7 86 50 71 25.3 86 31.9 57.9 10.1 39 38.8 36.6Z" fill="#ffd23f"/>','<circle cx="43" cy="50" r="2.8" fill="#151a3a"/><circle cx="57" cy="50" r="2.8" fill="#151a3a"/><path d="M43 57q7 6 14 0" stroke="#151a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="37" cy="56" r="3" fill="#ff8fb1"/><circle cx="63" cy="56" r="3" fill="#ff8fb1"/>'],
+spark:['<path d="M50 6C54 38 62 46 94 50 62 54 54 62 50 94 46 62 38 54 6 50 38 46 46 38 50 6Z" fill="#ffd23f"/>',''],
+gem:['<path d="M50 8 90 36 72 92H28L10 36Z" fill="#2f52e0"/>','<path d="M10 36H90M50 8 38 36 50 92 62 36Z" fill="none" stroke="#b9c8ff" stroke-width="2"/><circle cx="66" cy="55" r="3" fill="#ffd23f"/><circle cx="34" cy="64" r="2" fill="#ffd23f"/>'],
+cake:['<rect x="14" y="46" width="72" height="42" rx="8" fill="#ffb3cb"/><rect x="46" y="22" width="8" height="26" rx="3" fill="#7a9bff"/><path d="M50 4C57 12 57 20 50 22 43 20 43 12 50 4Z" fill="#ffb300"/>','<path d="M22 46H78Q86 46 86 54V58Q80 66 74 58 66 68 58 58 50 68 42 58 34 68 26 58 20 64 14 58V54Q14 46 22 46Z" fill="#fff6fa"/><path d="M50 10C53 14 53 18 50 19 47 18 47 14 50 10Z" fill="#fff3a0"/><rect x="46" y="28" width="8" height="4" fill="#fff" opacity=".7"/><rect x="46" y="38" width="8" height="4" fill="#fff" opacity=".7"/><g fill="#2340b8"><rect x="26" y="70" width="6" height="3" rx="1.5" transform="rotate(30 29 71)"/><rect x="46" y="76" width="6" height="3" rx="1.5"/><rect x="66" y="69" width="6" height="3" rx="1.5" transform="rotate(-30 69 70)"/></g><g fill="#ffd23f"><circle cx="38" cy="78" r="2"/><circle cx="58" cy="70" r="2"/><circle cx="74" cy="80" r="2"/></g>'],
+film:['<circle cx="46" cy="46" r="38" fill="#262b52"/><path d="M60 78 94 66 98 80 64 92Z" fill="#262b52"/>','<g fill="#fdfdfb"><circle cx="46" cy="26" r="8"/><circle cx="65" cy="40" r="8"/><circle cx="58" cy="63" r="8"/><circle cx="34" cy="63" r="8"/><circle cx="27" cy="40" r="8"/><rect x="72" y="76" width="4" height="4" transform="rotate(-20 74 78)"/><rect x="83" y="72" width="4" height="4" transform="rotate(-20 85 74)"/></g><circle cx="46" cy="46" r="5" fill="#f0606f"/>'],
+book:['<path d="M8 26Q30 16 50 28 70 16 92 26V82Q70 72 50 84 30 72 8 82Z" fill="#ff7a59"/>','<path d="M15 29Q32 22 47 32V75Q32 66 15 72Z" fill="#fff"/><path d="M85 29Q68 22 53 32V75Q68 66 85 72Z" fill="#fff"/><path d="M21 38Q32 34 42 40M21 47Q32 43 42 49M21 56Q32 52 42 58M58 40Q68 34 79 38M58 49Q68 43 79 47M58 58Q68 52 79 56" stroke="#b9c8ff" stroke-width="2" fill="none"/>'],
+mountain:['<path d="M4 84 36 28 52 52 66 34 96 84Z" fill="#3d63e6"/><circle cx="80" cy="20" r="11" fill="#ffd23f"/>','<path d="M36 28 27 44 33 41 37 46 42 39 45 42Z" fill="#fff"/><path d="M66 34 59 46 65 43 70 46 73 45Z" fill="#fff"/><path d="M12 84 20 68 28 84Z" fill="#2f9e6b"/><path d="M74 84 82 68 90 84Z" fill="#2f9e6b"/>'],
+game:['<path d="M24 34H76Q94 34 95 56 96 80 80 80 72 80 66 68H34Q28 80 20 80 4 80 5 56 6 34 24 34Z" fill="#7a4fd6"/>','<g fill="#151a3a"><rect x="18" y="52" width="18" height="6" rx="1.5"/><rect x="24" y="46" width="6" height="18" rx="1.5"/></g><circle cx="70" cy="50" r="5" fill="#ffd23f"/><circle cx="80" cy="60" r="5" fill="#ff5c8a"/><circle cx="60" cy="60" r="5" fill="#5be0b3"/><rect x="44" y="44" width="12" height="4" rx="2" fill="#c9b8ff"/>'],
+cat:['<path d="M18 32 24 6 42 22Q50 20 58 22L76 6 82 32Q92 46 88 62 82 88 50 88 18 88 12 62 8 46 18 32Z" fill="#f29b38"/>','<path d="M25 14 27 28 36 22Z" fill="#ffc2d4"/><path d="M75 14 73 28 64 22Z" fill="#ffc2d4"/><ellipse cx="37" cy="52" rx="4.5" ry="6.5" fill="#151a3a"/><ellipse cx="63" cy="52" rx="4.5" ry="6.5" fill="#151a3a"/><circle cx="38.5" cy="49.5" r="1.6" fill="#fff"/><circle cx="64.5" cy="49.5" r="1.6" fill="#fff"/><path d="M46 62H54L50 67Z" fill="#ff7aa2"/><path d="M50 67Q46 73 41 70M50 67Q54 73 59 70" stroke="#151a3a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 64 14 62M30 68 15 72M70 64 86 62M70 68 85 72" stroke="#151a3a" stroke-width="1.8" stroke-linecap="round"/><path d="M44 30 46 38M50 28V38M56 30 54 38" stroke="#c96a12" stroke-width="3" stroke-linecap="round"/>'],
+planet:['<ellipse cx="50" cy="52" rx="46" ry="13" fill="none" stroke="#ffd23f" stroke-width="7" transform="rotate(-18 50 52)"/><circle cx="50" cy="50" r="27" fill="#ff8fb1"/>','<path d="M6.25 66.2A46 13 -18 0 0 93.75 37.8" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/><circle cx="41" cy="40" r="5" fill="#ff6f9c"/><circle cx="58" cy="58" r="3.5" fill="#ff6f9c"/>'],
+hi:['<path d="M14 20H86Q94 20 94 28V64Q94 72 86 72H44L28 88 30 72H14Q6 72 6 64V28Q6 20 14 20Z" fill="#2340b8"/>','<text x="50" y="59" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="40" fill="#fff">hi!</text>']
+};
+function STK(n){let vb='0 0 100 100',b,d;
+  if(n.startsWith('w:')){const[,t,c]=n.split(':');vb='0 0 200 70';b=`<rect x="6" y="8" width="188" height="54" rx="27" fill="${esc(c)}"/>`;d=`<text x="100" y="47" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="38" fill="#fff">${esc(t)}</text>`}
+  else[b,d]=SK[n]||SK.star;
+  const sil=b.replace(/fill="(?!none)[^"]*"/g,'fill="#fff"').replace(/stroke="[^"]*"/g,'stroke="#fff"').replace(/stroke-width="([\d.]+)"/g,(m,w)=>`stroke-width="${+w+12}"`);
+  return`<svg viewBox="${vb}"><g stroke="#fff" stroke-width="12" stroke-linejoin="round">${sil}</g>${b}${d}</svg>`}
+const stk=(n,cls='',st='')=>`<i class="stk ${cls}" style="${st}" aria-hidden="true">${STK(n)}</i>`;
+const clubIcon=n=>{n=String(n).toLowerCase();return/film|movie|cinema/.test(n)?'film':/book|read/.test(n)?'book':/hik|trail|walk|camp/.test(n)?'mountain':/mine|game|play/.test(n)?'game':'star'};
+document.querySelectorAll('i[data-s]').forEach(el=>{el.innerHTML=STK(el.dataset.s);el.setAttribute('aria-hidden','true')});
+
+/* ---------- routing ---------- */
+const VIEWS=['start','home','calendar','friends','events','clubs','subscribe'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'start';document.body.dataset.view=v;for(const id of VIEWS)$('#'+id).hidden=id!==v;document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+const go=v=>{location.hash=v;route();window.scrollTo({top:$('nav').offsetTop,behavior:'smooth'})};
+addEventListener('hashchange',route);
+
+/* ---------- render ---------- */
+function render(){renderLand();renderHero();renderHome();renderCal();renderFriends();renderEvents();renderClubs();renderSub()}
+function renderHero(){
+  const bs=S.friends.map(f=>({f,d:nextBday(f)})).filter(x=>x.d).sort((a,b)=>a.d-b.d);
+  if(bs[0]){const{f,d}=bs[0],n=daysTo(d);$('#nxBd').textContent=n===0?'Today':n;$('#nxBt').textContent=`${f.name}'s birthday`;$('#nxBs').textContent=n===0?'Go say happy birthday':`${n===1?'day':'days'} to go · ${fmtD(d)}`}
+  const u=upcoming();
+  if(u[0]){const e=u[0],d=pd(e.date);$('#nxEd').textContent=`${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`;$('#nxEt').textContent=e.title;$('#nxEs').textContent=[inDays(daysTo(d)),fmtT(e.time),e.place].filter(Boolean).join(' · ')}
+  else{$('#nxEd').textContent='–';$('#nxEt').textContent='No meetups planned';$('#nxEs').textContent='Be the one who schemes something'}
+  $('#stF').textContent=S.friends.length;$('#stC').textContent=S.clubs.length;$('#stE').textContent=u.length;
+}
+function agenda(from,to){
+  const out=[];
+  for(const f of S.friends){if(!f.bm||!f.bd)continue;for(let y=from.getFullYear();y<=to.getFullYear();y++){const d=new Date(y,f.bm-1,f.bd);if(d>=from&&d<=to)out.push({k:'b',d,f})}}
+  for(const e of S.events){if(!e.date)continue;const d=pd(e.date);if(d>=from&&d<=to)out.push({k:'e',d,e})}
+  return out.sort((a,b)=>a.d-b.d||(a.k==='b'?-1:1));
+}
+function agendaRow(x){
+  const w=`<span class="when">${x.d.getDate()}<small>${MON[x.d.getMonth()].slice(0,3)}</small></span>`;
+  if(x.k==='b'){const age=x.f.byear&&x.f.showAge?` turns ${x.d.getFullYear()-x.f.byear}`:'';return`<div class="row bd">${w}<span><strong>${esc(x.f.name)}</strong>${esc(age)} · birthday<br><span class="small mute">${esc(inDays(daysTo(x.d)))}</span> <button class="linkb small" data-friend="${esc(x.f.id)}">Profile & wishlist</button></span></div>`}
+  const e=x.e,c=clubName(e.club);return`<div class="row">${w}<span><strong>${esc(e.title)}</strong>${c?` <span class="tag">${esc(c)}</span>`:''}<br><span class="small mute">${esc([inDays(daysTo(x.d)),fmtT(e.time),e.place].filter(Boolean).join(' · '))}</span> <button class="linkb small" data-goev="${esc(e.id)}">RSVP</button></span></div>`;
+}
+function renderHome(){
+  const t=today(),to=new Date(t);to.setDate(to.getDate()+45);
+  const a=agenda(t,to).slice(0,8);
+  $('#upList').innerHTML=a.length?a.map(agendaRow).join(''):`<div class="empty">Nothing in the next 45 days yet. Add profiles with birthdays, or submit a meetup.</div>`;
+  renderGuess();
+}
+function renderGuess(){
+  const pool=S.friends.filter(f=>f.fact&&f.fact.trim());
+  if(pool.length<3){$('#guess').innerHTML=`<h3>Guess who</h3><p style="margin:8px 0 0;opacity:.9">Once three people add a fun fact to their profile, you can play: read a fact, guess whose it is.</p>`;return}
+  if(!guessState||!pool.find(f=>f.id===guessState.id)){const f=pool[Math.floor(Math.random()*pool.length)];const others=S.friends.filter(x=>x.id!==f.id).sort(()=>Math.random()-.5).slice(0,3);guessState={id:f.id,opts:[f,...others].sort(()=>Math.random()-.5).map(x=>x.id),pick:null}}
+  const f=S.friends.find(x=>x.id===guessState.id);
+  $('#guess').innerHTML=`<h3>Guess who</h3><q>${esc(f.fact)}</q><div class="opts">${guessState.opts.map(id=>{const o=S.friends.find(x=>x.id===id);if(!o)return'';const cls=guessState.pick?(id===f.id?'ok':(id===guessState.pick?'no':'')):'';return`<button data-guess="${esc(id)}" class="${cls}">${esc(o.name)}</button>`}).join('')}${guessState.pick?`<button data-act="guess-next" class="gold">Another one</button>`:''}</div>`;
+}
+function renderCal(){
+  if(!calM){const t=today();calM=new Date(t.getFullYear(),t.getMonth(),1)}
+  $('#calTitle').textContent=`${MON[calM.getMonth()]} ${calM.getFullYear()}`;
+  const start=new Date(calM);start.setDate(1-((calM.getDay()+6)%7));
+  const end=new Date(start);end.setDate(start.getDate()+41);
+  const items=agenda(start,end),tk=ymd(today());
+  let h=DOW.map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+    const its=items.filter(x=>ymd(x.d)===k);
+    h+=`<div class="d${d.getMonth()!==calM.getMonth()?' out':''}${k===tk?' today':''}"><span class="n">${d.getDate()}</span>${its.map(x=>x.k==='b'?`<button class="chip b" data-friend="${esc(x.f.id)}" title="${esc(x.f.name)}'s birthday">${esc(x.f.name.split(' ')[0])}'s bday</button>`:`<button class="chip e" data-goev="${esc(x.e.id)}" title="${esc(x.e.title)}">${x.e.time?esc(fmtT(x.e.time).replace(':00',''))+' ':''}${esc(x.e.title)}</button>`).join('')}</div>`}
+  $('#cal').innerHTML=h;
+  const mEnd=new Date(calM.getFullYear(),calM.getMonth()+1,0);
+  const ml=agenda(calM,mEnd);
+  $('#calList').innerHTML=ml.length?ml.map(agendaRow).join(''):`<div class="empty">Nothing this month yet.</div>`;
+}
+function renderFriends(){
+  const progs=[...new Set(S.friends.map(f=>(f.program||'').trim()).filter(Boolean))].sort();
+  const sel=$('#fprog'),cur=sel.value;
+  sel.innerHTML=`<option value="">All programs</option>`+progs.map(p=>`<option>${esc(p)}</option>`).join('');sel.value=progs.includes(cur)?cur:'';
+  const q=$('#fq').value.trim().toLowerCase(),pr=sel.value,so=$('#fsort').value;
+  let list=S.friends.filter(f=>(!pr||(f.program||'').trim()===pr)&&(!q||Object.values(f).join(' ').toLowerCase().includes(q)));
+  list.sort(so==='bday'?(a,b)=>(nextBday(a)||9e15)-(nextBday(b)||9e15):so==='new'?(a,b)=>(b.created||0)-(a.created||0):(a,b)=>String(a.name).localeCompare(b.name));
+  $('#fcards').innerHTML=list.length?list.map(f=>{const d=nextBday(f);return`<button class="fc" data-friend="${esc(f.id)}">${f.pets?stk('cat','sm abs','right:-12px;top:-16px;--r:14deg'):''}${av(f)}<span><span class="nm">${esc(f.name)}</span>${f.pronouns?` <span class="small mute">${esc(f.pronouns)}</span>`:''}<br><span class="sub">${esc([f.program,f.year].filter(Boolean).join(' · ')||f.from||'')}</span>${f.from&&(f.program||f.year)?`<br><span class="sub">from ${esc(f.from)}</span>`:''}${f.research?`<span class="sub rs1">${esc(f.research)}</span>`:''}${d?`<div class="bdl">${MON[f.bm-1].slice(0,3)} ${f.bd} · ${esc(inDays(daysTo(d)))}</div>`:''}</span></button>`}).join(''):`<div class="empty" style="grid-column:1/-1">${S.friends.length?'No one matches that search.':'No profiles yet. Fill in yours first, then send the link to the chat.'}</div>`;
+}
+function evCard(e){
+  const d=pd(e.date),rs=S.rsvps.filter(r=>r.e===e.id),mine=rs.find(r=>r.u===S.me)?.s;
+  const grp=s=>rs.filter(r=>r.s===s);
+  const c=clubName(e.club),link=safeUrl(e.link);
+  const goers=['yes','maybe'].map(s=>{const g=grp(s);return g.length?`${s==='yes'?'Going':'Maybe'}: ${g.map(r=>esc(nameOf(r.u))).join(', ')}`:''}).filter(Boolean).join(' · ');
+  const canEdit=S.me&&(e.uid===S.me||S.owner);
+  return`<article class="ev" id="ev-${esc(e.id)}"><div class="db"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3)}</span></div><div>
+  <h3>${esc(e.title)}</h3><div class="meta">${esc([fmtD(d),e.time?fmtT(e.time)+(e.end?'–'+fmtT(e.end):''):'All day',e.place].filter(Boolean).join(' · '))}</div>
+  ${c?`<span class="tag">${esc(c)}</span>`:''}${e.uid?`<span class="small mute">posted by ${esc(nameOf(e.uid))}</span>`:''}
+  ${e.desc?`<p style="margin:8px 0 0;white-space:pre-wrap">${esc(e.desc)}</p>`:''}
+  ${link?`<p style="margin:6px 0 0"><a href="${esc(link)}" target="_blank" rel="noopener">Link / tickets</a></p>`:''}
+  <div class="rs">${[['yes','Going',grp('yes').length],['maybe','Maybe',grp('maybe').length],['no','Can\'t',grp('no').length]].map(([s,l,n])=>`<button data-rsvp="${esc(e.id)}" data-s="${s}" aria-pressed="${mine===s}">${l}${n?' · '+n:''}</button>`).join('')}</div>
+  ${goers?`<div class="goers">${goers}</div>`:''}
+  <div class="acts"><a href="${esc(gUrl(e))}" target="_blank" rel="noopener">Google</a><a href="${esc(oUrl(e))}" target="_blank" rel="noopener">Outlook</a>${dl?`<button data-icsev="${esc(e.id)}">Apple / .ics</button>`:''}<a href="${esc('https://wa.me/?text='+encodeURIComponent(waText(e)))}" target="_blank" rel="noopener">Share to WhatsApp</a>${canEdit?`<button data-editev="${esc(e.id)}">Edit</button>`:''}</div>
+  </div></article>`;
+}
+function renderEvents(){
+  const u=upcoming(),t=today();
+  $('#evUp').innerHTML=u.length?u.map(evCard).join(''):`<div class="empty">No upcoming meetups. Submit one and share it to <em>scheming</em>.</div>`;
+  const past=S.events.filter(e=>e.date&&pd(e.date)<t).sort((a,b)=>b.date.localeCompare(a.date));
+  $('#evPastBox').hidden=!past.length;$('#evPast').innerHTML=past.map(evCard).join('');
+}
+function renderClubs(){
+  const sc=safeUrl(S.settings.scheming);
+  $('#schemingBtn').innerHTML=sc?`<a class="wa" href="${esc(sc)}" target="_blank" rel="noopener">Open in WhatsApp</a>`:`<span class="small" style="opacity:.85">Add the invite link in Subscribe → Community settings</span>`;
+  const me=myFriend();
+  $('#clubCards').innerHTML=S.clubs.length?S.clubs.slice().sort((a,b)=>String(a.name).localeCompare(b.name)).map(c=>{
+    const mem=S.friends.filter(f=>(f.clubs||[]).includes(c.id));const inIt=me&&(me.clubs||[]).includes(c.id);
+    const nx=upcoming().find(e=>e.club===c.id);const l=safeUrl(c.link);
+    return`<div class="club">${stk(clubIcon(c.name),'abs','right:-14px;top:-22px;--r:10deg')}<h3>${esc(c.name)}</h3>${c.cadence?`<span class="tag" style="align-self:start">${esc(c.cadence)}</span>`:''}${c.desc?`<div>${esc(c.desc)}</div>`:''}
+    <div class="mem">${mem.length?`${mem.length} in: ${mem.map(f=>esc(f.name.split(' ')[0])).join(', ')}`:'No members listed yet'}</div>
+    ${nx?`<div class="small"><strong>Next:</strong> ${esc(nx.title)}, ${esc(fmtD(pd(nx.date)))} <button class="linkb small" data-goev="${esc(nx.id)}">RSVP</button></div>`:''}
+    <div class="bt">${l?`<a class="wa" href="${esc(l)}" target="_blank" rel="noopener">Join chat</a>`:''}<button data-join="${esc(c.id)}">${inIt?'Leave':'I\'m in'}</button><button data-newev-club="${esc(c.id)}">Plan a meetup</button><button data-editclub="${esc(c.id)}">Edit</button></div></div>`}).join(''):`<div class="empty" style="grid-column:1/-1">No clubs yet.<br><button class="pri" data-act="seed-clubs" style="margin-top:10px">Add Film, Book, Hiking and Minecraft clubs</button></div>`;
+}
+function digestText(){
+  const t=today(),to=new Date(t);to.setDate(t.getDate()+14);
+  const a=agenda(t,to);
+  const lines=a.map(x=>x.k==='b'?`• ${fmtD(x.d)}: ${x.f.name}'s birthday`:`• ${fmtD(x.d)}${x.e.time?' '+fmtT(x.e.time):''}: ${x.e.title}${x.e.place?' @ '+x.e.place:''}`);
+  const site=siteUrl();
+  return`Lazuli this fortnight\n\n${lines.length?lines.join('\n'):'Nothing planned yet. Who wants to scheme something?'}${site?`\n\nProfiles, RSVPs and calendar: ${site}`:''}`;
+}
+function renderSub(){
+  $('#icsAll').hidden=$('#icsBd').hidden=!dl;
+  $('#icsNote').textContent=dl?'':'Downloads work when you open Lazuli in Claude while signed in. Until then, use the Google and Outlook buttons on each meetup.';
+  const g=safeUrl(S.settings.gcal),ic=safeUrl(S.settings.ical);
+  $('#liveCal').innerHTML=(g||ic)?`<p class="small mute" style="margin:0 0 10px">A shared calendar that updates by itself on your phone.</p><div class="btns">${g?`<a href="${esc(g)}" target="_blank" rel="noopener">Subscribe in Google</a>`:''}${ic?`<a href="${esc('https://calendar.google.com/calendar/r?cid='+encodeURIComponent(ic))}" target="_blank" rel="noopener">Add by URL (Google)</a><button data-copy="${esc(ic)}">Copy address for Apple / Outlook</button>`:''}</div>${ic?`<p class="small mute">Apple: Calendar → File → New Calendar Subscription → paste. Outlook: Add calendar → Subscribe from web.</p>`:''}`
+  :`<p class="small mute" style="margin:0">Not set up yet. For a calendar that updates itself, create a public Google Calendar called “Lazuli”, then paste its share link and its public iCal address in Community settings below. Meetups posted here get added to it with the Google button.</p>`;
+  const dt=digestText();$('#digest').textContent=dt;
+  const mails=S.friends.map(f=>(f.email||'').trim()).filter(m=>/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(m));
+  $('#digestBtns').innerHTML=`<button class="pri" data-copy-digest>Copy</button><a href="${esc('https://wa.me/?text='+encodeURIComponent(dt))}" target="_blank" rel="noopener">Send to WhatsApp</a>${mails.length?`<a href="${esc('mailto:?bcc='+mails.join(',')+'&subject='+encodeURIComponent('Lazuli this fortnight')+'&body='+encodeURIComponent(dt))}">Email everyone (${mails.length})</a><button data-copy="${esc(mails.join(', '))}">Copy emails</button>`:''}`;
+  $('#mailList').textContent=mails.length?'':'Nobody has added an email to their profile yet.';
+  const f=$('#setForm');if(!f.contains(document.activeElement)){const s=S.settings;f.innerHTML=[['site','Link to this site','Optional. Leave empty to use this page’s own address'],['scheming','scheming WhatsApp invite link','https://chat.whatsapp.com/…'],['gcal','Google Calendar share link','From the calendar’s settings → “Get shareable link”'],['ical','Public iCal address','From the calendar’s settings → “Public address in iCal format”']].map(([k,l,h])=>`<div class="f"><label for="s_${k}">${l}</label><input id="s_${k}" name="${k}" value="${esc(s[k]||'')}" placeholder="https://…"><span class="hint">${h}</span></div>`).join('')+`<div><button class="pri">Save settings</button></div>`}
+}
+
+/* ---------- calendar links & ics ---------- */
+function endOf(e){if(!e.time)return null;let[h,m]=e.time.split(':').map(Number);let d=pd(e.date);d.setHours(h,m);let x;if(e.end){const[eh,em]=e.end.split(':').map(Number);x=new Date(d);x.setHours(eh,em);if(x<=d)x.setDate(x.getDate()+1)}else{x=new Date(d);x.setHours(x.getHours()+2)}return[d,x]}
+const stamp=d=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}00`;
+const dstamp=d=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`;
+const isoL=d=>`${ymd(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}:00`;
+const evDesc=e=>[e.desc,clubName(e.club)&&'Club: '+clubName(e.club),safeUrl(e.link),siteUrl()&&'RSVP: '+siteUrl()].filter(Boolean).join('\n');
+function gUrl(e){const r=endOf(e);let dates;if(r)dates=stamp(r[0])+'/'+stamp(r[1]);else{const d=pd(e.date),n=new Date(d);n.setDate(d.getDate()+1);dates=dstamp(d)+'/'+dstamp(n)}return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.title)+'&dates='+dates+'&ctz='+TZ+'&details='+encodeURIComponent(evDesc(e))+'&location='+encodeURIComponent(e.place||'')}
+function oUrl(e){const r=endOf(e);const d=pd(e.date),n=new Date(d);n.setDate(d.getDate()+1);return'https://outlook.live.com/calendar/0/action/compose?subject='+encodeURIComponent(e.title)+'&startdt='+(r?isoL(r[0]):ymd(d))+'&enddt='+(r?isoL(r[1]):ymd(n))+(r?'':'&allday=true')+'&body='+encodeURIComponent(evDesc(e))+'&location='+encodeURIComponent(e.place||'')}
+function bdGUrl(f){const t=today();const d=new Date(t.getFullYear(),f.bm-1,f.bd),n=new Date(d);n.setDate(d.getDate()+1);return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(`${f.name}'s birthday`)+'&dates='+dstamp(d)+'/'+dstamp(n)+'&recur='+encodeURIComponent('RRULE:FREQ=YEARLY')+'&details='+encodeURIComponent('Lazuli Community')}
+function waText(e){const d=pd(e.date);return`${e.title}\n${fmtD(d)}${e.time?', '+fmtT(e.time):''}${e.place?'\n'+e.place:''}${e.desc?'\n\n'+e.desc:''}${siteUrl()?'\n\nRSVP + add to calendar: '+siteUrl():''}`}
+const ie=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,m=>'\\'+m);
+const VTZ='BEGIN:VTIMEZONE\r\nTZID:America/New_York\r\nBEGIN:DAYLIGHT\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400\r\nTZNAME:EDT\r\nDTSTART:19700308T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0500\r\nTZNAME:EST\r\nDTSTART:19701101T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\r\nEND:STANDARD\r\nEND:VTIMEZONE';
+function nowUtc(){const d=new Date();return`${d.getUTCFullYear()}${p2(d.getUTCMonth()+1)}${p2(d.getUTCDate())}T${p2(d.getUTCHours())}${p2(d.getUTCMinutes())}00Z`}
+function vEv(e){const r=endOf(e),d=pd(e.date),n=new Date(d);n.setDate(d.getDate()+1);return['BEGIN:VEVENT',`UID:${e.id}@lazuli.community`,`DTSTAMP:${nowUtc()}`,r?`DTSTART;TZID=${TZ}:${stamp(r[0])}`:`DTSTART;VALUE=DATE:${dstamp(d)}`,r?`DTEND;TZID=${TZ}:${stamp(r[1])}`:`DTEND;VALUE=DATE:${dstamp(n)}`,`SUMMARY:${ie(e.title)}`,e.place?`LOCATION:${ie(e.place)}`:'',`DESCRIPTION:${ie(evDesc(e))}`,'END:VEVENT'].filter(Boolean).join('\r\n')}
+function vBd(f){const y=f.byear&&f.byear>1900?f.byear:2000;const d=new Date(y,f.bm-1,f.bd),n=new Date(d);n.setDate(d.getDate()+1);return['BEGIN:VEVENT',`UID:bday-${f.id}@lazuli.community`,`DTSTAMP:${nowUtc()}`,`DTSTART;VALUE=DATE:${dstamp(d)}`,`DTEND;VALUE=DATE:${dstamp(n)}`,'RRULE:FREQ=YEARLY',`SUMMARY:${ie(f.name+"'s birthday")}`,'TRANSP:TRANSPARENT','END:VEVENT'].join('\r\n')}
+const cal=items=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lazuli Community//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Lazuli Community','X-WR-TIMEZONE:'+TZ,VTZ,...items,'END:VCALENDAR'].join('\r\n')+'\r\n';
+async function save(name,text){if(!dl)return;try{await dl.save({filename:name,data:text});toast('Saved. Open the file to add it to your calendar.')}catch(e){if(e&&e.code!=='declined')toast(e&&e.code==='host_unavailable'?'This app can’t save files. Open Lazuli in a browser.':'Could not save the file.')}}
+
+/* ---------- dialogs & forms ---------- */
+const dlg=$('#dlg');
+function open(title,body,foot=''){$('#dlgIn').innerHTML=`<div class="dh"><h3>${esc(title)}</h3><button data-act="close" aria-label="Close">Close</button></div><div class="db2">${body}</div>${foot?`<div class="df">${foot}</div>`:''}`;if(!dlg.open)dlg.showModal();$('#dlgIn').scrollTop=0}
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const fld=(k,l,v,o={})=>`<div class="f${o.ta||o.full?' full':''}"><label for="${o.p||'x'}_${k}">${l}</label>${o.ta?`<textarea id="${o.p||'x'}_${k}" name="${k}" placeholder="${esc(o.ph||'')}">${esc(v||'')}</textarea>`:`<input id="${o.p||'x'}_${k}" name="${k}" type="${o.type||'text'}" value="${esc(v||'')}" placeholder="${esc(o.ph||'')}"${o.req?' required':''}${o.list?` list="${o.list}"`:''}>`}${o.hint?`<span class="hint">${o.hint}</span>`:''}</div>`;
+const SEL={year:YEARS,siblings:['Only child','Oldest','Middle','Youngest','Twin','It’s complicated'],catsdogs:['Cats','Dogs','Both','Neither','Something weirder'],owl:['Morning person','Night owl','Depends on the deadline'],drink:['Coffee','Tea','Matcha','Energy drinks, sadly','Just water']};
+const GROUPS=[
+ {t:'The basics',s:'star',f:[['name','Name',{req:1}],['pronouns','Pronouns',{ph:'she/her'}],['bday'],['from','Where I’m from',{ph:'City, country'}],['langs','Languages I speak']]},
+ {t:'Study & research',s:'book',g:'Program, field, and what you actually spend your days on.',f:[['program','Program / school',{list:'dlp',ph:'PhD INTA, MS CS…'}],['year','Year',{sel:1}],['major','Major / field',{list:'dlm'}],['learning','Something I’m learning right now'],['research','What I research or work on',{ta:1,ph:'In plain words, the way you’d explain it at a party'}]]},
+ {t:'Favourites',s:'heart',f:[['movie','Favourite film'],['show','Comfort show'],['book','Favourite book'],['music','Music on repeat'],['karaoke','Go-to karaoke song'],['food','Comfort food'],['places','Favourite places in Atlanta',{ta:1}]]},
+ {t:'Family & animals',s:'cat',g:'All optional.',f:[['siblings','Siblings',{sel:1}],['sibnote','Tell us about them',{ph:'Two younger brothers, one is taller than me…'}],['pets','Pets (names, please!)',{ph:'A cat called Pickle'}],['catsdogs','Cats or dogs?',{sel:1}],['animal','Favourite animal'],['spirit','If I were an animal, I’d be…']]},
+ {t:'Just for fun',s:'planet',f:[['owl','Morning person or night owl?',{sel:1}],['drink','Coffee or tea?',{sel:1}],['trip','Dream trip'],['talent','Hidden talent'],['superpower','Superpower I’d pick'],['cheer','Best way to cheer me up'],['askme','Ask me about'],['joined','How I found Lazuli'],['help','I can help with',{ta:1}],['fact','Fun fact about me (used in Guess who)',{ta:1}]]},
+ {t:'Find me',s:'hi',f:[['insta','Instagram',{ph:'@handle'}],['wishlist','Wishlist link',{ph:'https://…',hint:'For birthday presents'}],['email','Email for the digest',{type:'email',hint:'Optional. Visible to everyone in Lazuli.'}],['clubs']]}
+];
+function fieldHTML([k,l,o={}],f,p){
+  if(k==='bday')return`<div class="f full"><label>Birthday</label><div class="three"><select name="bm" aria-label="Birth month"><option value="">Month</option>${MON.map((m,i)=>`<option value="${i+1}"${f.bm===i+1?' selected':''}>${m}</option>`).join('')}</select><input name="bd" type="number" min="1" max="31" placeholder="Day" aria-label="Birth day" value="${esc(f.bd||'')}"><input name="byear" type="number" min="1940" max="2020" placeholder="Year (optional)" aria-label="Birth year" value="${esc(f.byear||'')}"></div><label class="small" style="font:500 14px 'Golos Text';color:var(--ink)"><input type="checkbox" name="showAge"${f.showAge?' checked':''}> Show my age on my birthday</label></div>`;
+  if(k==='clubs')return S.clubs.length?`<div class="f full"><label>Clubs I’m in</label><div class="cks">${S.clubs.map(c=>`<label><input type="checkbox" name="clubs" value="${esc(c.id)}"${(f.clubs||[]).includes(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div></div>`:'';
+  if(o.sel){const opts=SEL[k],v=f[k]||'';return`<div class="f"><label for="${p}_${k}">${l}</label><select id="${p}_${k}" name="${k}"><option value=""></option>${opts.map(x=>`<option${v===x?' selected':''}>${esc(x)}</option>`).join('')}${v&&!opts.includes(v)?`<option selected>${esc(v)}</option>`:''}</select></div>`}
+  return fld(k,l,f[k],{...o,p,list:o.list?p+o.list:''});
+}
+function formHTML(f,p,opt={}){
+  const dl=(id,key)=>`<datalist id="${p}${id}">${[...new Set(S.friends.map(x=>x[key]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+  return GROUPS.map(g=>`<div class="grp"><h3>${stk(g.s,'sm')}${esc(g.t)}</h3>${g.g?`<div class="gs">${esc(g.g)}</div>`:''}<div class="fs">${g.f.map(x=>fieldHTML(x,f,p)).join('')}</div></div>`).join('')+dl('dlp','program')+dl('dlm','major')+
+  (opt.isme?`<label class="small" style="display:block;margin-bottom:14px"><input type="checkbox" name="isme"> This is me</label>`:'')+
+  `<div class="bsave"><button class="pri" type="submit">${esc(opt.btn||'Save')}</button>${opt.extra||''}</div>`;
+}
+function collect(fm,f){const fd=new FormData(fm),o={};for(const[k,v]of fd.entries())if(k!=='clubs'&&k!=='isme')o[k]=String(v).trim();o.clubs=fd.getAll('clubs');o.bm=+o.bm||null;o.bd=+o.bd||null;o.byear=+o.byear||null;o.showAge=fd.has('showAge');o.uid=f.uid||(fd.has('isme')?S.me:null);o.created=f.created||Date.now();return o}
+function valid(o){if(!o.name){toast('Add your name first.');return false}if(!o.bm!==!o.bd){toast('Pick both the month and the day of the birthday.');return false}if(o.bm&&o.bd&&o.bd>new Date(2024,o.bm,0).getDate()){toast('That day doesn’t exist in that month.');return false}return true}
+const HIDE=['name','pronouns','bday','clubs','insta','wishlist','email'];
+function friendView(id){
+  const f=S.friends.find(x=>x.id===id);if(!f)return;const d=nextBday(f);
+  const qa=GROUPS.map(g=>{const items=g.f.filter(([k])=>!HIDE.includes(k)&&f[k]).map(([k,l,o={}])=>`<div class="${o.ta?'w':''}"><small>${esc(l.replace(' (used in Guess who)',''))}</small>${esc(f[k])}</div>`).join('');return items?`<h3 class="vh">${stk(g.s,'sm')}${esc(g.t)}</h3><div class="qa">${items}</div>`:''}).join('');
+  const ig=String(f.insta||'').replace(/^@/,'').replace(/[^A-Za-z0-9._]/g,''),wl=safeUrl(f.wishlist);
+  const cl=(f.clubs||[]).map(clubName).filter(Boolean);
+  open(f.name,`<div class="prof">${av(f)}<div><h2>${esc(f.name)}</h2><div class="mute">${esc([f.pronouns,d?`${MON[f.bm-1]} ${f.bd} · ${zodiac(f.bm,f.bd)}`:'',d?inDays(daysTo(d)):''].filter(Boolean).join(' · '))}</div></div></div>
+  ${qa||'<p class="mute">Nothing filled in yet.</p>'}
+  ${cl.length?`<div>${cl.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div>`:''}
+  <div class="btns">${wl?`<a href="${esc(wl)}" target="_blank" rel="noopener">Wishlist</a>`:''}${ig?`<a href="${esc('https://instagram.com/'+ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`:''}${d?`<a href="${esc(bdGUrl(f))}" target="_blank" rel="noopener">Birthday to Google Calendar</a>`:''}</div>`,
+  `<button data-delfriend="${esc(f.id)}">Delete</button><button class="pri" data-editfriend="${esc(f.id)}">Edit</button>`);
+}
+function friendForm(id){
+  const f=id?S.friends.find(x=>x.id===id)||{}:{};
+  open(id?'Edit page':'Add someone’s page',`<form id="ff" class="db2" style="padding:0" novalidate><p class="small mute" style="margin:0">Everyone in Lazuli can see this. Only the name is required.</p>${formHTML(f,'x',{isme:!id&&S.me&&!myFriend(),btn:'Save page'})}</form>`);
+  $('#ff').onsubmit=async ev=>{ev.preventDefault();const o=collect(ev.target,f);if(!valid(o))return;
+    try{const ref=id?db.doc('friends/'+id):db.collection('friends').doc();await ref.set(o);dlg.close();toast('Saved.')}catch(e){fail(e)}};
+}
+/* ---------- landing: the friendship book ---------- */
+let landSig='',landDirty=false,autoDone=false;const startHash=location.hash;
+function renderLand(){
+  const m=myFriend(),fm=$('#landForm');
+  $('#landTitle').textContent=m?'Your page':'Fill in the friendship book';
+  $('#landSub').textContent=m?'You’re already in the book. Change anything you like, or carry on to the rest of Lazuli.':'Everyone in Lazuli has a page. Only your name is required; skip anything you like and come back later.';
+  $('#landSkip').textContent=m?'All good? Go to Home':'Just looking around? Go to Home';
+  const cb=$('#claim'),free=S.friends.filter(f=>!f.uid);
+  if(!cb.contains(document.activeElement))cb.innerHTML=(!m&&S.me&&free.length)?`<span>Someone already made your page?</span><select id="claimSel" aria-label="Pick your name"><option value="">Pick your name</option>${free.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select><button data-act="claim">That’s me</button>`:'';
+  const sig=(S.me||'')+JSON.stringify(m||{})+'|'+S.clubs.map(c=>c.id+c.name).join(',');
+  if(sig!==landSig&&!landDirty){landSig=sig;fm.innerHTML=formHTML(m||{name:S.myName||'',email:S.myEmail||''},'l',{btn:m?'Save my page':'Add me to the book'})}
+}
+$('#landForm').addEventListener('input',()=>{landDirty=true});
+$('#landForm').onsubmit=async ev=>{ev.preventDefault();if(!needDb())return;const m=myFriend(),f=m||{};const o=collect(ev.target,f);if(!m)o.uid=S.me||null;if(!valid(o))return;
+  const btn=ev.target.querySelector('button[type=submit]');btn.disabled=true;
+  try{const ref=m?db.doc('friends/'+m.id):db.collection('friends').doc();await ref.set(o);landDirty=false;toast(m?'Your page is updated.':'Welcome to the book! You’re in.');go('home')}catch(e){fail(e)}btn.disabled=false};
+function eventForm(id,club){
+  const e=id?S.events.find(x=>x.id===id)||{}:{club:club||''};
+  open(id?'Edit meetup':'Submit a meetup',`<form id="ef" class="db2" style="padding:0">
+  ${fld('title','What',e.title,{req:1,ph:'Film club: Past Lives'})}
+  <div class="three">${fld('date','Date',e.date,{type:'date',req:1})}${fld('time','Starts',e.time,{type:'time'})}${fld('end','Ends',e.end,{type:'time'})}</div>
+  ${fld('place','Where',e.place,{ph:'Address or place name'})}
+  <div class="f"><label for="x_club">Club</label><select id="x_club" name="club"><option value="">Whole community</option>${S.clubs.map(c=>`<option value="${esc(c.id)}"${e.club===c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+  ${fld('desc','Details',e.desc,{ta:1,ph:'What to bring, cost, who’s hosting…'})}
+  ${fld('link','Link',e.link,{ph:'https://… tickets, Partiful, map',hint:'Optional'})}
+  <p class="small mute" style="margin:0">Times are Atlanta time. Leave “Starts” empty for an all-day plan.</p>
+  <div class="btns"><button class="pri" type="submit">${id?'Save':'Post meetup'}</button>${id?`<button type="button" data-delev="${esc(id)}">Delete</button>`:''}</div></form>`);
+  $('#ef').onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(ev.target),o={};for(const[k,v]of fd.entries())o[k]=String(v).trim();
+    o.uid=e.uid||S.me||null;o.un=e.un||S.myName||'';o.created=e.created||Date.now();
+    try{const ref=id?db.doc('events/'+id):db.collection('events').doc();await ref.set(o);dlg.close();toast(id?'Saved.':'Posted. Share it to WhatsApp from the meetup card.');go('events')}catch(x){fail(x)}};
+}
+function clubForm(id){
+  const c=id?S.clubs.find(x=>x.id===id)||{}:{};
+  open(id?'Edit club':'Start a club',`<form id="cf" class="db2" style="padding:0">
+  ${fld('name','Club name',c.name,{req:1,ph:'Book club'})}
+  ${fld('desc','What it is',c.desc,{ta:1,ph:'One book a month, we meet at…'})}
+  ${fld('cadence','How often',c.cadence,{ph:'Every other Sunday'})}
+  ${fld('link','WhatsApp invite link',c.link,{ph:'https://chat.whatsapp.com/…',hint:'In WhatsApp: group info → Invite via link → Copy'})}
+  <div class="btns"><button class="pri" type="submit">Save club</button>${id?`<button type="button" data-delclub="${esc(id)}">Delete club</button>`:''}</div></form>`);
+  $('#cf').onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(ev.target),o={};for(const[k,v]of fd.entries())o[k]=String(v).trim();o.created=c.created||Date.now();
+    try{const ref=id?db.doc('clubs/'+id):db.collection('clubs').doc();await ref.set(o);dlg.close();toast('Club saved.')}catch(x){fail(x)}};
+}
+const needDb=()=>{if(!db){toast('The site isn’t connected to Firebase yet.');return false}if(!S.me){toast('Sign in with Google first.');signIn();return false}return true};
+let delArm=null;
+async function confirmDel(key,fn,btn){if(delArm!==key){delArm=key;btn.textContent='Tap again to delete';return}delArm=null;try{await fn();dlg.close();toast('Deleted.')}catch(e){fail(e)}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button,a');if(!b)return;const d=b.dataset;
+  if(d.act){const a=d.act;
+    if(a==='close')dlg.close();
+    else if(a==='go-cal')go('calendar');else if(a==='go-events')go('events');else if(a==='go-clubs')go('clubs');else if(a==='go-sub')go('subscribe');
+    else if(a==='profile-me'){go('start');setTimeout(()=>{const i=$('#l_name');if(i)i.focus({preventScroll:true})},400)}
+    else if(a==='skip')go('home');
+    else if(a==='signin')signIn();
+    else if(a==='signout'){if(auth)auth.signOut().then(()=>location.reload())}
+    else if(a==='seed-clubs'){if(!needDb()||S.clubs.length)return;b.disabled=true;const C=[['film-club','Film club','We pick a film, watch it, then talk about it over food.'],['book-club','Book club','One book at a time, then a meetup to discuss it.'],['hiking','Hiking','Trails around Atlanta and day trips to the mountains. Carpools sorted in the chat.'],['minecraft','Minecraft','Our shared world. Ask in the chat for the server address.']];try{for(const[i,n,d]of C)await db.doc('clubs/'+i).set({name:n,desc:d,cadence:'',link:'',created:Date.now()});toast('Clubs added. Paste each WhatsApp link with Edit.')}catch(e){fail(e)}b.disabled=false}
+    else if(a==='claim'){const id=$('#claimSel')?.value;if(!id||!S.me||!needDb())return;try{await db.doc('friends/'+id).update({uid:S.me});toast('Linked. This page is yours now.')}catch(e){fail(e)}}
+    else if(a==='new-friend'){if(needDb())friendForm(null)}
+    else if(a==='new-event'){if(needDb())eventForm(null)}
+    else if(a==='new-club'){if(needDb())clubForm(null)}
+    else if(a==='guess-next'){guessState=null;renderGuess()}
+    return}
+  if(d.friend){friendView(d.friend);return}
+  if(d.editfriend){friendForm(d.editfriend);return}
+  if(d.delfriend){confirmDel('f'+d.delfriend,()=>db.doc('friends/'+d.delfriend).delete(),b);return}
+  if(d.goev){if(dlg.open)dlg.close();go('events');setTimeout(()=>{const el=document.getElementById('ev-'+d.goev);if(el){if(el.closest('details'))el.closest('details').open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2200)}},80);return}
+  if(d.editev){eventForm(d.editev);return}
+  if(d.delev){confirmDel('e'+d.delev,async()=>{await db.doc('events/'+d.delev).delete();for(const r of S.rsvps.filter(r=>r.e===d.delev))await db.doc('rsvps/'+r.id).delete()},b);return}
+  if(d.rsvp){if(!needDb())return;if(!S.me){toast('Sign in to RSVP.');return}const key=(d.rsvp+'__'+S.me).replace(/[^A-Za-z0-9_\-.~:@+]/g,'-');const cur=S.rsvps.find(r=>r.id===key);b.disabled=true;
+    try{if(cur&&cur.s===d.s)await db.doc('rsvps/'+key).delete();else await db.doc('rsvps/'+key).set({e:d.rsvp,u:S.me,n:S.myName||'',s:d.s,t:Date.now()})}catch(e){fail(e)}b.disabled=false;return}
+  if(d.icsev){const e=S.events.find(x=>x.id===d.icsev);if(e)save((e.title.replace(/[^A-Za-z0-9 _-]/g,'').trim()||'meetup')+'.ics',cal([vEv(e)]));return}
+  if(d.join){if(!needDb())return;const m=myFriend();if(!m){toast('Fill in your profile first, then join clubs.');friendForm(null,true);return}const cl=new Set(m.clubs||[]);cl.has(d.join)?cl.delete(d.join):cl.add(d.join);try{await db.doc('friends/'+m.id).update({clubs:[...cl]})}catch(e){fail(e)}return}
+  if(d.newevClub){if(needDb())eventForm(null,d.newevClub);return}
+  if(d.editclub){clubForm(d.editclub);return}
+  if(d.delclub){confirmDel('c'+d.delclub,()=>db.doc('clubs/'+d.delclub).delete(),b);return}
+  if(d.copy!==undefined||d.copyDigest!==undefined){const t=d.copyDigest!==undefined?digestText():d.copy;try{await navigator.clipboard.writeText(t);toast('Copied.')}catch{toast('Copy didn’t work here. Select the text and copy it.')}return}
+  if(d.guess){if(guessState&&!guessState.pick){guessState.pick=d.guess;renderGuess()}return}
+});
+$('#icsAll').onclick=()=>save('Lazuli Community.ics',cal([...S.friends.filter(f=>f.bm&&f.bd).map(vBd),...upcoming().map(vEv)]));
+$('#icsBd').onclick=()=>save('Lazuli birthdays.ics',cal(S.friends.filter(f=>f.bm&&f.bd).map(vBd)));
+$('#calPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal()};
+$('#calNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal()};
+$('#calToday').onclick=()=>{calM=null;renderCal()};
+$('#fq').oninput=renderFriends;$('#fprog').onchange=renderFriends;$('#fsort').onchange=renderFriends;
+$('#setForm').onsubmit=async ev=>{ev.preventDefault();if(!needDb())return;const o={};for(const[k,v]of new FormData(ev.target).entries())o[k]=String(v).trim();for(const k in o)if(o[k]&&!safeUrl(o[k])){toast('Links need to start with https://');return}try{await db.doc('meta/settings').set(o);toast('Settings saved.')}catch(e){fail(e)}};
+
+/* ---------- data ---------- */
+function resolveNames(){let ch=false;for(const r of [...S.rsvps.map(r=>({u:r.u,n:r.n})),...S.events.map(e=>({u:e.uid,n:e.un}))])if(r.u&&r.n&&S.names[r.u]!==r.n){S.names[r.u]=r.n;ch=true}if(ch)renderEvents()}
+function listen(name,path){
+  let done=false;const t=setTimeout(()=>{if(!done)note('Still loading… if this stays, the data can’t be reached right now.')},10000);
+  db.collection(path).onSnapshot(s=>{S[name]=s.docs.map(x=>({id:x.id,...x.data()}));if(!s.metadata.fromCache){done=true;clearTimeout(t);if(name==='friends'&&!autoDone){autoDone=true;S[name]=s.docs.map(x=>({id:x.id,...x.data()}));if(!startHash&&(location.hash===''||location.hash==='#start')&&!landDirty&&myFriend()){location.hash='home'}}if($('#noteTx').textContent.startsWith('Still'))note('')}render();resolveNames()},e=>{done=true;clearTimeout(t);note('Some data could not be loaded. Reload the page to try again.')});
+}
+route();render();
+const CFG=window.LAZULI_FIREBASE||{},ADM=(window.LAZULI_ADMINS||[]).map(x=>String(x).toLowerCase());
+let auth=null,started=false;
+dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));const x=document.createElement('a');x.href=u;x.download=filename;document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
+async function signIn(){if(!auth)return;const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){const c=(e&&e.code)||'';if(/popup-blocked|operation-not-supported/.test(c))auth.signInWithRedirect(p);else if(!/popup-closed|cancelled-popup/.test(c))toast('Sign-in didn’t work. Try again.')}}
+function whoUI(u){$('#who').innerHTML=u?`Hi, ${esc((u.displayName||'friend').split(' ')[0])} · <button class="linkb" data-act="signout">Sign out</button>`:`<button class="pri" data-act="signin">Sign in with Google</button>`}
+if(!window.firebase||!CFG.apiKey||/PASTE/.test(CFG.apiKey)){note('Setup needed: paste your Firebase config at the top of index.html.');render()}
+else{
+  firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(u=>{whoUI(u);
+    if(!u){S.me=null;note('Sign in with Google to see everyone’s pages and add yours.');render();return}
+    S.me=u.uid;S.myName=u.displayName||'';S.myEmail=u.email||'';S.owner=ADM.includes(String(u.email||'').toLowerCase());note('');
+    if(!started){started=true;for(const[n,p]of[['friends','friends'],['events','events'],['rsvps','rsvps'],['clubs','clubs']])listen(n,p);
+      db.doc('meta/settings').onSnapshot(x=>{S.settings=x.exists?{...x.data()}:{};renderClubs();renderSub();renderEvents()},()=>{})}
+    render()});
+}
+}
+</script>
+</body>
+</html>
